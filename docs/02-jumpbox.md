@@ -103,7 +103,7 @@ rm -rf downloads/*gz
 Haz que los binarios sean ejecutables.
 
 ```bash
-  chmod +x downloads/{client,cni-plugins,controller,worker}/*
+chmod +x downloads/{client,cni-plugins,controller,worker}/*
 ```
 
 ### Instalar kubectl
@@ -113,7 +113,7 @@ En esta sección instalarás `kubectl`, la herramienta oficial de línea de coma
 Usa el comando `chmod` para hacer ejecutable el binario `kubectl` y muévelo al directorio `/usr/local/bin/`:
 
 ```bash
-  sudo cp downloads/client/kubectl /usr/local/bin/
+sudo cp downloads/client/kubectl /usr/local/bin/
 ```
 
 En este punto `kubectl` está instalado. Puedes verificarlo ejecutando el comando `kubectl`:
@@ -124,7 +124,7 @@ kubectl version --client
 
 ```text
 Client Version: v1.36.3
-Kustomize Version: v5.7.1
+Kustomize Version: v5.8.1
 ```
 
 En este punto, el `jumpbox` está configurado con todas las herramientas y utilidades de línea de comandos necesarias para completar los laboratorios de este tutorial.
