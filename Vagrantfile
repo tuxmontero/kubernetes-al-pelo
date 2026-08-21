@@ -42,7 +42,7 @@ Vagrant.configure("2") do |config|
         primary: true
 
       machine.vm.provider "virtualbox" do |virtualbox|
-        virtualbox.name = "kubernetes-al-pelo-#{hostname}"
+        virtualbox.name = "kb-al-pelo-#{hostname}"
         virtualbox.memory = settings[:memory]
         virtualbox.cpus = settings[:cpus]
 
