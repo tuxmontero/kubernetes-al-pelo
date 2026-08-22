@@ -11,13 +11,13 @@ scp \
   downloads/controller/etcd \
   downloads/client/etcdctl \
   units/etcd.service \
-  root@master:~/
+  vagrant@master:~/
 ```
 
 Los comandos de este laboratorio deben ejecutarse en la máquina `master`. Inicia sesión en la máquina `master` usando el comando `ssh`. Ejemplo:
 
 ```bash
-ssh root@master
+ssh vagrant@master
 ```
 
 ## Inicializar un clúster de etcd
@@ -27,20 +27,16 @@ ssh root@master
 Extrae e instala el servidor `etcd` y la utilidad de línea de comandos `etcdctl`:
 
 ```bash
-{
-  mv etcd etcdctl /usr/local/bin/
-}
+sudo mv etcd etcdctl /usr/local/bin/
 ```
 
 ### Configurar el servidor de etcd
 
 ```bash
-{
-  mkdir -p /etc/etcd /var/lib/etcd
-  chmod 700 /var/lib/etcd
-  cp ca.crt kube-apiserver.key kube-apiserver.crt \
-    /etc/etcd/
-}
+sudo mkdir -p /etc/etcd /var/lib/etcd
+sudo chmod 700 /var/lib/etcd
+sudo cp ca.crt kube-apiserver.key kube-apiserver.crt \
+  /etc/etcd/
 ```
 
 Cada miembro de etcd debe tener un nombre único dentro del clúster de etcd. Establece el nombre de etcd para que coincida con el nombre de host de la instancia de cómputo actual:
@@ -48,17 +44,15 @@ Cada miembro de etcd debe tener un nombre único dentro del clúster de etcd. Es
 Crea el archivo de unidad de systemd `etcd.service`:
 
 ```bash
-mv etcd.service /etc/systemd/system/
+sudo mv etcd.service /etc/systemd/system/
 ```
 
 ### Iniciar el servidor de etcd
 
 ```bash
-{
-  systemctl daemon-reload
-  systemctl enable etcd
-  systemctl start etcd
-}
+sudo systemctl daemon-reload
+sudo systemctl enable etcd
+sudo systemctl start etcd
 ```
 
 ## Verificación

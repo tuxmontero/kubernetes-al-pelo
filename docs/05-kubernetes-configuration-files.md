@@ -19,7 +19,7 @@ for host in worker-0 worker-1; do
   kubectl config set-cluster kubernetes-al-pelo \
     --certificate-authority=ca.crt \
     --embed-certs=true \
-    --master=https://master.kubernetes.local:6443 \
+    --server=https://master.kubernetes.local:6443 \
     --kubeconfig=${host}.kubeconfig
 
   kubectl config set-credentials system:node:${host} \
@@ -29,7 +29,7 @@ for host in worker-0 worker-1; do
     --kubeconfig=${host}.kubeconfig
 
   kubectl config set-context default \
-    --cluster=kkubernetes-al-pelo \
+    --cluster=kubernetes-al-pelo \
     --user=system:node:${host} \
     --kubeconfig=${host}.kubeconfig
 
@@ -41,8 +41,14 @@ done
 Resultado:
 
 ```text
-worker-0.kubeconfig
-worker-1.kubeconfig
+Cluster "kubernetes-al-pelo" set.
+User "system:node:worker-0" set.
+Context "default" created.
+Switched to context "default".
+Cluster "kubernetes-al-pelo" set.
+User "system:node:worker-1" set.
+Context "default" created.
+Switched to context "default".
 ```
 
 ### Archivo de configuración de Kubernetes para kube-proxy
@@ -53,7 +59,7 @@ Genera un archivo kubeconfig para el servicio `kube-proxy`:
   kubectl config set-cluster kubernetes-al-pelo \
     --certificate-authority=ca.crt \
     --embed-certs=true \
-    --master=https://master.kubernetes.local:6443 \
+    --server=https://master.kubernetes.local:6443 \
     --kubeconfig=kube-proxy.kubeconfig
 
   kubectl config set-credentials system:kube-proxy \
@@ -74,7 +80,10 @@ Genera un archivo kubeconfig para el servicio `kube-proxy`:
 Resultado:
 
 ```text
-kube-proxy.kubeconfig
+Cluster "kubernetes-al-pelo" set.
+User "system:kube-proxy" set.
+Context "default" created.
+Switched to context "default".
 ```
 
 ### Archivo de configuración de Kubernetes para kube-controller-manager
@@ -85,7 +94,7 @@ Genera un archivo kubeconfig para el servicio `kube-controller-manager`:
   kubectl config set-cluster kubernetes-al-pelo \
     --certificate-authority=ca.crt \
     --embed-certs=true \
-    --master=https://master.kubernetes.local:6443 \
+    --server=https://master.kubernetes.local:6443 \
     --kubeconfig=kube-controller-manager.kubeconfig
 
   kubectl config set-credentials system:kube-controller-manager \
@@ -106,7 +115,10 @@ Genera un archivo kubeconfig para el servicio `kube-controller-manager`:
 Resultado:
 
 ```text
-kube-controller-manager.kubeconfig
+Cluster "kubernetes-al-pelo" set.
+User "system:kube-controller-manager" set.
+Context "default" created.
+Switched to context "default".
 ```
 
 
@@ -118,7 +130,7 @@ Genera un archivo kubeconfig para el servicio `kube-scheduler`:
   kubectl config set-cluster kubernetes-al-pelo \
     --certificate-authority=ca.crt \
     --embed-certs=true \
-    --master=https://master.kubernetes.local:6443 \
+    --server=https://master.kubernetes.local:6443 \
     --kubeconfig=kube-scheduler.kubeconfig
 
   kubectl config set-credentials system:kube-scheduler \
@@ -139,7 +151,10 @@ Genera un archivo kubeconfig para el servicio `kube-scheduler`:
 Resultado:
 
 ```text
-kube-scheduler.kubeconfig
+Cluster "kubernetes-al-pelo" set.
+User "system:kube-scheduler" set.
+Context "default" created.
+Switched to context "default".
 ```
 
 ### Archivo de configuración de Kubernetes para admin
@@ -150,7 +165,7 @@ Genera un archivo kubeconfig para el usuario `admin`:
   kubectl config set-cluster kubernetes-al-pelo \
     --certificate-authority=ca.crt \
     --embed-certs=true \
-    --master=https://127.0.0.1:6443 \
+    --server=https://127.0.0.1:6443 \
     --kubeconfig=admin.kubeconfig
 
   kubectl config set-credentials admin \
@@ -171,7 +186,10 @@ Genera un archivo kubeconfig para el usuario `admin`:
 Resultado:
 
 ```text
-admin.kubeconfig
+Cluster "kubernetes-al-pelo" set.
+User "admin" set.
+Context "default" created.
+Switched to context "default".
 ```
 
 ## Distribuir los archivos de configuración de Kubernetes
@@ -180,13 +198,31 @@ Copia los archivos kubeconfig de `kubelet` y `kube-proxy` a las máquinas `worke
 
 ```bash
 for host in worker-0 worker-1; do
-  ssh vagrant@${host} "mkdir -p /var/lib/{kube-proxy,kubelet}"
 
+  # Create the required directories.
+  ssh vagrant@${host} \
+    "sudo mkdir -p /var/lib/kube-proxy /var/lib/kubelet"
+
+  # Copy kubeconfig files to a temporary location.
   scp kube-proxy.kubeconfig \
-    vagrant@${host}:/var/lib/kube-proxy/kubeconfig \
+    ${host}.kubeconfig \
+    vagrant@${host}:/tmp/
 
-  scp ${host}.kubeconfig \
-    vagrant@${host}:/var/lib/kubelet/kubeconfig
+  # Install the kubeconfig files in their final locations.
+  ssh vagrant@${host} "
+    sudo install -o root -g root -m 600 \
+      /tmp/kube-proxy.kubeconfig \
+      /var/lib/kube-proxy/kubeconfig
+
+    sudo install -o root -g root -m 600 \
+      /tmp/${host}.kubeconfig \
+      /var/lib/kubelet/kubeconfig
+
+    rm -f \
+      /tmp/kube-proxy.kubeconfig \
+      /tmp/${host}.kubeconfig
+  "
+
 done
 ```
 

@@ -89,14 +89,19 @@ Vagrant.configure("2") do |config|
         unset LC_TELEPHONE
         unset LC_NAME
 
-        apt-get update
+        apt update
 
         # Required packages.
         # cloud-guest-utils provides growpart.
-        apt-get install -y \
+        apt install -y \
           bash \
           cloud-guest-utils \
-          locales
+          locales \
+          wget \
+          curl \
+          vim \
+          openssl \
+          git
 
         # Enable and generate the en_US.UTF-8 locale.
         sed -i \
@@ -149,10 +154,10 @@ Components: main contrib
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 EOF
 
-        apt-get update
+        apt update
 
         # Install the Debian FastTrack archive keyring.
-        DEBIAN_FRONTEND=noninteractive apt-get install -y \
+        DEBIAN_FRONTEND=noninteractive apt install -y \
           fasttrack-archive-keyring
 
         # Enable Debian FastTrack.
@@ -164,11 +169,11 @@ Components: main contrib
 Signed-By: /usr/share/keyrings/fasttrack-archive-keyring.gpg
 EOF
 
-        apt-get update
+        apt update
 
         # Install the non-X11 VirtualBox Guest Additions utilities.
         # This provides VBoxControl, VBoxService and mount.vboxsf.
-        DEBIAN_FRONTEND=noninteractive apt-get install -y \
+        DEBIAN_FRONTEND=noninteractive apt install -y \
           virtualbox-guest-utils
 
         # Load the VirtualBox shared-folder kernel module now.

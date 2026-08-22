@@ -9,41 +9,40 @@ En esta sección verificarás la capacidad de [cifrar datos secretos en reposo](
 Crea un secreto genérico:
 
 ```bash
-kubectl create secret generic kubernetes-the-hard-way \
+kubectl create secret generic kubernetes-al-pelo \
   --from-literal="mykey=mydata"
 ```
 
-Muestra un volcado hexadecimal del secreto `kubernetes-the-hard-way` almacenado en etcd:
+Muestra un volcado hexadecimal del secreto `kubernetes-al-pelo` almacenado en etcd:
 
 ```bash
-ssh root@master \
-    'etcdctl get /registry/secrets/default/kubernetes-the-hard-way | hexdump -C'
+ssh vagrant@master \
+    'etcdctl get /registry/secrets/default/kubernetes-al-pelo | hexdump -C'
 ```
 
 ```text
 00000000  2f 72 65 67 69 73 74 72  79 2f 73 65 63 72 65 74  |/registry/secret|
 00000010  73 2f 64 65 66 61 75 6c  74 2f 6b 75 62 65 72 6e  |s/default/kubern|
-00000020  65 74 65 73 2d 74 68 65  2d 68 61 72 64 2d 77 61  |etes-the-hard-wa|
-00000030  79 0a 6b 38 73 3a 65 6e  63 3a 61 65 73 63 62 63  |y.k8s:enc:aescbc|
-00000040  3a 76 31 3a 6b 65 79 31  3a 4f 1b 80 d8 89 72 f4  |:v1:key1:O....r.|
-00000050  60 8a 2c a0 76 1a e1 dc  98 d6 00 7a a4 2f f3 92  |`.,.v......z./..|
-00000060  87 63 c9 22 f4 58 c8 27  b9 ff 2c 2e 1a b6 55 be  |.c.".X.'..,...U.|
-00000070  d5 5c 4d 69 82 2f b7 e4  b3 b0 12 e1 58 c4 9c 77  |.\Mi./......X..w|
-00000080  78 0c 1a 90 c9 c1 23 6c  73 8e 6e fd 8e 9c 3d 84  |x.....#ls.n...=.|
-00000090  7d bf 69 81 ce c9 aa 38  be 3b dd 66 aa a3 33 27  |}.i....8.;.f..3'|
-000000a0  df be 6d ac 1c 6d 8a 82  df b3 19 da 0f 93 94 1e  |..m..m..........|
-000000b0  e0 7d 46 8d b5 14 d0 c5  97 e2 94 76 26 a8 cb 33  |.}F........v&..3|
-000000c0  57 2a d0 27 a6 5a e1 76  a7 3f f0 b7 0a 7b ff 53  |W*.'.Z.v.?...{.S|
-000000d0  cf c9 1a 18 5b 45 f8 b1  06 3b a9 45 02 76 23 61  |....[E...;.E.v#a|
-000000e0  5e dc 86 cf 8e a4 d3 c9  5c 6a 6f e6 33 7b 5b 8f  |^.......\jo.3{[.|
-000000f0  fb 8a 14 74 58 f9 49 2f  97 98 cc 5c d4 4a 10 1a  |...tX.I/...\.J..|
-00000100  64 0a 79 21 68 a0 9e 7a  03 b7 19 e6 20 e4 1b ce  |d.y!h..z.... ...|
-00000110  91 64 ce 90 d9 4f 86 ca  fb 45 2f d6 56 93 68 e1  |.d...O...E/.V.h.|
-00000120  0b aa 8c a0 20 a6 97 fa  a1 de 07 6d 5b 4c 02 96  |.... ......m[L..|
-00000130  31 70 20 83 16 f9 0a 22  5c 63 ad f1 ea 41 a7 1e  |1p ...."\c...A..|
-00000140  29 1a d4 a4 e9 d7 0c 04  74 66 04 6d 73 d8 2e 3f  |).......tf.ms..?|
-00000150  f0 b9 2f 77 bd 07 d7 7c  42 0a                    |../w...|B.|
-0000015a
+00000020  65 74 65 73 2d 61 6c 2d  70 65 6c 6f 0a 6b 38 73  |etes-al-pelo.k8s|
+00000030  3a 65 6e 63 3a 61 65 73  63 62 63 3a 76 31 3a 6b  |:enc:aescbc:v1:k|
+00000040  65 79 31 3a c5 26 87 90  8f 11 96 d3 e1 11 c4 c5  |ey1:.&..........|
+00000050  2e df c2 3f 73 ae 1d 79  66 78 7e ce 1f 04 95 25  |...?s..yfx~....%|
+00000060  0a 7f 31 61 71 40 7e c6  96 86 22 47 3d 8a c0 b9  |..1aq@~..."G=...|
+00000070  cd 94 a5 56 28 d3 2d 9c  dd 87 00 5a 76 d5 35 89  |...V(.-....Zv.5.|
+00000080  93 38 72 ea 30 c2 f8 57  af df 76 11 71 59 b5 6e  |.8r.0..W..v.qY.n|
+00000090  19 53 49 4d ee f3 36 b6  e8 23 80 68 fe 74 ad 14  |.SIM..6..#.h.t..|
+000000a0  df d1 59 a9 2b 77 d4 86  7c d7 71 03 95 a2 11 2e  |..Y.+w..|.q.....|
+000000b0  b2 a7 41 4d 77 93 ae 52  4a a8 a8 2c eb 3e 3e b6  |..AMw..RJ..,.>>.|
+000000c0  23 5c 4f 1c 05 96 d3 f9  e9 b0 6e 6b 73 15 37 ca  |#\O.......nks.7.|
+000000d0  d8 26 28 e2 79 9e d8 5f  26 a2 f5 c8 a5 36 aa 5f  |.&(.y.._&....6._|
+000000e0  66 62 d5 2b ba 05 b7 37  41 2a 5f fe a7 36 75 5a  |fb.+...7A*_..6uZ|
+000000f0  fe c0 2b 6e 77 aa b5 83  ea 7f 89 ee aa dc fb 3b  |..+nw..........;|
+00000100  2c 1e 98 4e 95 3c c4 38  77 f4 ca 27 38 76 2a 4b  |,..N.<.8w..'8v*K|
+00000110  09 b2 23 2c 80 c1 73 a7  e7 ca 92 fd e8 68 05 79  |..#,..s......h.y|
+00000120  44 d6 f0 38 2e 4c 89 5f  66 28 ff 3e 81 98 1a 34  |D..8.L._f(.>...4|
+00000130  7c 1d d4 99 a6 97 6b c9  9d f4 27 60 2f 07 8c e7  ||.....k...'`/...|
+00000140  bb 20 34 e1 0a                                    |. 4..|
+00000145
 ```
 
 La clave de etcd debe tener el prefijo `k8s:enc:aescbc:v1:key1`, lo que indica que el proveedor `aescbc` se utilizó para cifrar los datos con la clave de cifrado `key1`.
@@ -66,8 +65,8 @@ kubectl get pods -l app=nginx
 ```
 
 ```bash
-NAME                     READY   STATUS    RESTARTS   AGE
-nginx-56fcf95486-c8dnx   1/1     Running   0          8s
+NAME                    READY   STATUS    RESTARTS   AGE
+nginx-6797d5487-97pl5   1/1     Running   0          11s
 ```
 
 ### Reenvío de puertos
@@ -100,14 +99,15 @@ curl --head http://127.0.0.1:8080
 
 ```text
 HTTP/1.1 200 OK
-Server: nginx/1.27.4
-Date: Sun, 06 Apr 2025 17:17:12 GMT
+Server: nginx/1.31.4
+Date: Sat, 22 Aug 2026 22:25:28 GMT
 Content-Type: text/html
-Content-Length: 615
-Last-Modified: Wed, 05 Feb 2025 11:06:32 GMT
+Content-Length: 896
+Last-Modified: Tue, 11 Aug 2026 20:02:04 GMT
 Connection: keep-alive
-ETag: "67a34638-267"
+ETag: "6a7b7fbc-380"
 Accept-Ranges: bytes
+
 ```
 
 Regresa a la terminal anterior y detén el reenvío de puertos hacia el pod `nginx`:
@@ -131,7 +131,7 @@ kubectl logs $POD_NAME
 
 ```text
 ...
-127.0.0.1 - - [06/Apr/2025:17:17:12 +0000] "HEAD / HTTP/1.1" 200 0 "-" "curl/7.88.1" "-"
+127.0.0.1 - - [22/Aug/2026:22:25:28 +0000] "HEAD / HTTP/1.1" 200 0 "-" "curl/8.14.1" "-"
 ```
 
 ### Ejecución de comandos
@@ -145,7 +145,7 @@ kubectl exec -ti $POD_NAME -- nginx -v
 ```
 
 ```text
-nginx version: nginx/1.27.4
+nginx version: nginx/1.31.4
 ```
 
 ## Servicios
@@ -183,13 +183,14 @@ curl -I http://${NODE_NAME}:${NODE_PORT}
 ```
 
 ```text
-Server: nginx/1.27.4
-Date: Sun, 06 Apr 2025 17:18:36 GMT
+HTTP/1.1 200 OK
+Server: nginx/1.31.4
+Date: Sat, 22 Aug 2026 22:28:11 GMT
 Content-Type: text/html
-Content-Length: 615
-Last-Modified: Wed, 05 Feb 2025 11:06:32 GMT
+Content-Length: 896
+Last-Modified: Tue, 11 Aug 2026 20:02:04 GMT
 Connection: keep-alive
-ETag: "67a34638-267"
+ETag: "6a7b7fbc-380"
 Accept-Ranges: bytes
 ```
 

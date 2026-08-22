@@ -6,7 +6,7 @@ En este laboratorio aprovisionarás una [infraestructura PKI](https://en.wikiped
 
 En esta sección aprovisionarás una autoridad certificadora que puede utilizarse para generar certificados TLS adicionales para los demás componentes de Kubernetes. Configurar una CA y generar certificados con `openssl` puede tomar tiempo, especialmente la primera vez. Para simplificar este laboratorio, se incluye un archivo de configuración de openssl llamado `ca.conf`, que define todos los detalles necesarios para generar certificados para cada componente de Kubernetes.
 
-Tómate un momento para revisar el archivo de configuración `ca.conf`:
+Tómate un momento para revisar el archivo de configuración `ca.conf` que está en /vagrant/:
 
 ```bash
 cat ca.conf
@@ -19,11 +19,11 @@ Toda autoridad certificadora comienza con una clave privada y un certificado ra�
 Genera el certificado y la clave privada de la CA:
 
 ```bash
-  openssl genrsa -out ca.key 4096
-  openssl req -x509 -new -sha512 -noenc \
-    -key ca.key -days 3653 \
-    -config ca.conf \
-    -out ca.crt
+openssl genrsa -out ca.key 4096
+openssl req -x509 -new -sha512 -noenc \
+-key ca.key -days 3653 \
+-config /vagrant/ca.conf \
+-out ca.crt
 ```
 
 Resultado:
@@ -53,7 +53,7 @@ for i in ${certs[*]}; do
   openssl genrsa -out "${i}.key" 4096
 
   openssl req -new -key "${i}.key" -sha256 \
-    -config "ca.conf" -section ${i} \
+    -config "/vagrant/ca.conf" -section ${i} \
     -out "${i}.csr"
 
   openssl x509 -req -days 3653 -in "${i}.csr" \
@@ -79,15 +79,33 @@ Copia los certificados y las claves privadas correspondientes a las máquinas `w
 
 ```bash
 for host in worker-0 worker-1; do
-  ssh vagrant@${host} mkdir /var/lib/kubelet/
 
-  scp ca.crt vagrant@${host}:/var/lib/kubelet/
+  # Create the kubelet directory.
+  ssh vagrant@${host} \
+    "sudo mkdir -p /var/lib/kubelet"
 
-  scp ${host}.crt \
-    vagrant@${host}:/var/lib/kubelet/kubelet.crt
+  # Copy the certificates to a temporary location.
+  scp ca.crt \
+    ${host}.crt \
+    ${host}.key \
+    vagrant@${host}:/tmp/
 
-  scp ${host}.key \
-    vagrant@${host}:/var/lib/kubelet/kubelet.key
+  # Install the certificates in the kubelet directory.
+  ssh vagrant@${host} "
+    sudo install -o root -g root -m 644 /tmp/ca.crt \
+      /var/lib/kubelet/ca.crt
+
+    sudo install -o root -g root -m 644 /tmp/${host}.crt \
+      /var/lib/kubelet/kubelet.crt
+
+    sudo install -o root -g root -m 600 /tmp/${host}.key \
+      /var/lib/kubelet/kubelet.key
+
+    rm -f /tmp/ca.crt \
+      /tmp/${host}.crt \
+      /tmp/${host}.key
+  "
+
 done
 ```
 

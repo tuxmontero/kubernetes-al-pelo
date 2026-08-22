@@ -17,13 +17,13 @@ scp \
   units/kube-scheduler.service \
   configs/kube-scheduler.yaml \
   configs/kube-apiserver-to-kubelet.yaml \
-  root@master:~/
+  vagrant@master:~/
 ```
 
 Los comandos de este laboratorio deben ejecutarse en la máquina `master`. Inicia sesión en la máquina `master` usando el comando `ssh`. Ejemplo:
 
 ```bash
-ssh root@master
+ssh vagrant@master
 ```
 
 ## Aprovisionar el plano de control de Kubernetes
@@ -31,7 +31,7 @@ ssh root@master
 Crea el directorio de configuración de Kubernetes:
 
 ```bash
-mkdir -p /etc/kubernetes/config
+sudo mkdir -p /etc/kubernetes/config
 ```
 
 ### Instalar los binarios de los controladores de Kubernetes
@@ -39,32 +39,28 @@ mkdir -p /etc/kubernetes/config
 Instala los binarios de Kubernetes:
 
 ```bash
-{
-  mv kube-apiserver \
-    kube-controller-manager \
-    kube-scheduler kubectl \
-    /usr/local/bin/
-}
+sudo mv kube-apiserver \
+  kube-controller-manager \
+  kube-scheduler kubectl \
+  /usr/local/bin/
 ```
 
 ### Configurar el servidor de la API de Kubernetes
 
 ```bash
-{
-  mkdir -p /var/lib/kubernetes/
+sudo mkdir -p /var/lib/kubernetes/
 
-  mv ca.crt ca.key \
-    kube-apiserver.key kube-apiserver.crt \
-    service-accounts.key service-accounts.crt \
-    encryption-config.yaml \
-    /var/lib/kubernetes/
-}
+sudo mv ca.crt ca.key \
+  kube-apiserver.key kube-apiserver.crt \
+  service-accounts.key service-accounts.crt \
+  encryption-config.yaml \
+  /var/lib/kubernetes/
 ```
 
 Crea el archivo de unidad de systemd `kube-apiserver.service`:
 
 ```bash
-mv kube-apiserver.service \
+sudo mv kube-apiserver.service \
   /etc/systemd/system/kube-apiserver.service
 ```
 
@@ -73,13 +69,13 @@ mv kube-apiserver.service \
 Coloca el kubeconfig de `kube-controller-manager` en su ubicación:
 
 ```bash
-mv kube-controller-manager.kubeconfig /var/lib/kubernetes/
+sudo mv kube-controller-manager.kubeconfig /var/lib/kubernetes/
 ```
 
 Crea el archivo de unidad de systemd `kube-controller-manager.service`:
 
 ```bash
-mv kube-controller-manager.service /etc/systemd/system/
+sudo mv kube-controller-manager.service /etc/systemd/system/
 ```
 
 ### Configurar el Scheduler de Kubernetes
@@ -87,33 +83,31 @@ mv kube-controller-manager.service /etc/systemd/system/
 Coloca el kubeconfig de `kube-scheduler` en su ubicación:
 
 ```bash
-mv kube-scheduler.kubeconfig /var/lib/kubernetes/
+sudo mv kube-scheduler.kubeconfig /var/lib/kubernetes/
 ```
 
 Crea el archivo de configuración `kube-scheduler.yaml`:
 
 ```bash
-mv kube-scheduler.yaml /etc/kubernetes/config/
+sudo mv kube-scheduler.yaml /etc/kubernetes/config/
 ```
 
 Crea el archivo de unidad de systemd `kube-scheduler.service`:
 
 ```bash
-mv kube-scheduler.service /etc/systemd/system/
+sudo mv kube-scheduler.service /etc/systemd/system/
 ```
 
 ### Iniciar los servicios de los controladores
 
 ```bash
-{
-  systemctl daemon-reload
+sudo systemctl daemon-reload
 
-  systemctl enable kube-apiserver \
-    kube-controller-manager kube-scheduler
+sudo systemctl enable kube-apiserver \
+  kube-controller-manager kube-scheduler
 
-  systemctl start kube-apiserver \
-    kube-controller-manager kube-scheduler
-}
+sudo systemctl start kube-apiserver \
+  kube-controller-manager kube-scheduler
 ```
 
 > Espera hasta 10 segundos para que el servidor de la API de Kubernetes se inicialice por completo.
@@ -121,19 +115,19 @@ mv kube-scheduler.service /etc/systemd/system/
 Puedes comprobar si alguno de los componentes del plano de control está activo usando el comando `systemctl`. Por ejemplo, para comprobar si `kube-apiserver` se inicializó por completo y está activo, ejecuta el siguiente comando:
 
 ```bash
-systemctl is-active kube-apiserver
+sudo systemctl is-active kube-apiserver
 ```
 
 Para obtener un estado más detallado, que incluya información adicional del proceso y mensajes de registro, usa el comando `systemctl status`:
 
 ```bash
-systemctl status kube-apiserver
+sudo systemctl status kube-apiserver
 ```
 
 Si encuentras errores o quieres consultar los registros de cualquiera de los componentes del plano de control, usa el comando `journalctl`. Por ejemplo, para consultar los registros de `kube-apiserver`, ejecuta el siguiente comando:
 
 ```bash
-journalctl -u kube-apiserver
+sudo journalctl -u kube-apiserver
 ```
 
 ### Verificación
@@ -158,7 +152,7 @@ En esta sección configurarás permisos RBAC para permitir que el servidor de la
 Los comandos de esta sección afectan a todo el clúster y solo deben ejecutarse en la máquina `master`.
 
 ```bash
-ssh root@master
+ssh vagrant@master
 ```
 
 Crea el [ClusterRole](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#role-and-clusterrole) `system:kube-apiserver-to-kubelet` con permisos para acceder a la API de Kubelet y realizar las tareas más comunes asociadas con la administración de pods:
@@ -182,14 +176,18 @@ curl --cacert ca.crt \
 ```text
 {
   "major": "1",
-  "minor": "32",
-  "gitVersion": "v1.32.3",
-  "gitCommit": "32cc146f75aad04beaaa245a7157eb35063a9f99",
+  "minor": "36",
+  "emulationMajor": "1",
+  "emulationMinor": "36",
+  "minCompatibilityMajor": "1",
+  "minCompatibilityMinor": "35",
+  "gitVersion": "v1.36.3",
+  "gitCommit": "0f29094e5b73085e3802ecc1298ecae13866bfe6",
   "gitTreeState": "clean",
-  "buildDate": "2025-03-11T19:52:21Z",
-  "goVersion": "go1.23.6",
+  "buildDate": "2026-07-22T18:07:39Z",
+  "goVersion": "go1.26.5",
   "compiler": "gc",
-  "platform": "linux/arm64"
+  "platform": "linux/amd64"
 }
 ```
 

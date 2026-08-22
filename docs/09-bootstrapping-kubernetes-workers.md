@@ -18,7 +18,7 @@ for HOST in worker-0 worker-1; do
     configs/kubelet-config.yaml > kubelet-config.yaml
 
   scp 10-bridge.conf kubelet-config.yaml \
-  root@${HOST}:~/
+  vagrant@${HOST}:~/
 done
 ```
 
@@ -33,7 +33,7 @@ for HOST in worker-0 worker-1; do
     units/containerd.service \
     units/kubelet.service \
     units/kube-proxy.service \
-    root@${HOST}:~/
+    vagrant@${HOST}:~/
 done
 ```
 
@@ -41,14 +41,14 @@ done
 for HOST in worker-0 worker-1; do
   scp \
     downloads/cni-plugins/* \
-    root@${HOST}:~/cni-plugins/
+    vagrant@${HOST}:~/cni-plugins/
 done
 ```
 
 Los comandos de la siguiente sección deben ejecutarse en cada instancia de trabajo: `worker-0` y `worker-1`. Inicia sesión en la instancia de trabajo usando el comando `ssh`. Ejemplo:
 
 ```bash
-ssh root@worker-0
+ssh vagrant@worker-0
 ```
 
 ## Aprovisionar un nodo de trabajo de Kubernetes
@@ -56,10 +56,8 @@ ssh root@worker-0
 Instala las dependencias del sistema operativo:
 
 ```bash
-{
-  apt-get update
-  apt-get -y install socat conntrack ipset kmod
-}
+sudo apt update
+sudo apt -y install socat conntrack ipset kmod
 ```
 
 > El binario `socat` habilita la compatibilidad con el comando `kubectl port-forward`.
@@ -85,7 +83,7 @@ swapoff -a
 Crea los directorios de instalación:
 
 ```bash
-mkdir -p \
+sudo mkdir -p \
   /etc/cni/net.d \
   /opt/cni/bin \
   /var/lib/kubelet \
@@ -97,12 +95,10 @@ mkdir -p \
 Instala los binarios del nodo de trabajo:
 
 ```bash
-{
-  mv crictl kube-proxy kubelet runc \
-    /usr/local/bin/
-  mv containerd containerd-shim-runc-v2 containerd-stress /bin/
-  mv cni-plugins/* /opt/cni/bin/
-}
+sudo mv crictl kube-proxy kubelet runc \
+  /usr/local/bin/
+sudo mv containerd containerd-shim-runc-v2 containerd-stress /bin/
+sudo mv cni-plugins/* /opt/cni/bin/
 ```
 
 ### Configurar la red CNI
@@ -110,26 +106,24 @@ Instala los binarios del nodo de trabajo:
 Crea el archivo de configuración de red `bridge`:
 
 ```bash
-mv 10-bridge.conf 99-loopback.conf /etc/cni/net.d/
+sudo mv 10-bridge.conf 99-loopback.conf /etc/cni/net.d/
 ```
 
 Para asegurarte de que el tráfico de red que atraviesa la red CNI `bridge` sea procesado por `iptables`, carga y configura el módulo del kernel `br-netfilter`:
 
 ```bash
-{
-  modprobe br-netfilter
-  echo "br-netfilter" >> /etc/modules-load.d/modules.conf
-}
+sudo modprobe br-netfilter
+echo "br-netfilter" | sudo tee -a /etc/modules-load.d/modules.conf
 ```
 
 ```bash
-{
-  echo "net.bridge.bridge-nf-call-iptables = 1" \
-    >> /etc/sysctl.d/kubernetes.conf
-  echo "net.bridge.bridge-nf-call-ip6tables = 1" \
-    >> /etc/sysctl.d/kubernetes.conf
-  sysctl -p /etc/sysctl.d/kubernetes.conf
-}
+echo "net.bridge.bridge-nf-call-iptables = 1" \
+  | sudo tee -a /etc/sysctl.d/kubernetes.conf > /dev/null
+
+echo "net.bridge.bridge-nf-call-ip6tables = 1" \
+  | sudo tee -a /etc/sysctl.d/kubernetes.conf > /dev/null
+
+sudo sysctl -p /etc/sysctl.d/kubernetes.conf
 ```
 
 ### Configurar containerd
@@ -137,11 +131,9 @@ Para asegurarte de que el tráfico de red que atraviesa la red CNI `bridge` sea 
 Instala los archivos de configuración de `containerd`:
 
 ```bash
-{
-  mkdir -p /etc/containerd/
-  mv containerd-config.toml /etc/containerd/config.toml
-  mv containerd.service /etc/systemd/system/
-}
+sudo mkdir -p /etc/containerd/
+sudo mv containerd-config.toml /etc/containerd/config.toml
+sudo mv containerd.service /etc/systemd/system/
 ```
 
 ### Configurar Kubelet
@@ -149,29 +141,23 @@ Instala los archivos de configuración de `containerd`:
 Crea el archivo de configuración `kubelet-config.yaml`:
 
 ```bash
-{
-  mv kubelet-config.yaml /var/lib/kubelet/
-  mv kubelet.service /etc/systemd/system/
-}
+sudo mv kubelet-config.yaml /var/lib/kubelet/
+sudo mv kubelet.service /etc/systemd/system/
 ```
 
 ### Configurar el proxy de Kubernetes
 
 ```bash
-{
-  mv kube-proxy-config.yaml /var/lib/kube-proxy/
-  mv kube-proxy.service /etc/systemd/system/
-}
+sudo mv kube-proxy-config.yaml /var/lib/kube-proxy/
+sudo mv kube-proxy.service /etc/systemd/system/
 ```
 
 ### Iniciar los servicios del nodo de trabajo
 
 ```bash
-{
-  systemctl daemon-reload
-  systemctl enable containerd kubelet kube-proxy
-  systemctl start containerd kubelet kube-proxy
-}
+sudo systemctl daemon-reload
+sudo systemctl enable containerd kubelet kube-proxy
+sudo systemctl start containerd kubelet kube-proxy
 ```
 
 Comprueba si el servicio kubelet está funcionando:
@@ -193,15 +179,15 @@ Ejecuta los siguientes comandos desde la máquina `jumpbox`.
 Lista los nodos de Kubernetes registrados:
 
 ```bash
-ssh root@master \
+ssh vagrant@master \
   "kubectl get nodes \
   --kubeconfig admin.kubeconfig"
 ```
 
 ```
-NAME     STATUS   ROLES    AGE    VERSION
-worker-0   Ready    <none>   1m     v1.32.3
-worker-1   Ready    <none>   10s    v1.32.3
+NAME       STATUS   ROLES    AGE     VERSION
+worker-0   Ready    <none>   2m34s   v1.36.3
+worker-1   Ready    <none>   27s     v1.36.3
 ```
 
 Siguiente: [configuración de kubectl para acceso remoto](10-configuring-kubectl.md)

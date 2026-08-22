@@ -24,7 +24,7 @@ envsubst < configs/encryption-config.yaml \
 Copia el archivo de configuración de cifrado `encryption-config.yaml` a cada instancia del controlador:
 
 ```bash
-scp encryption-config.yaml root@master:~/
+scp encryption-config.yaml vagrant@master:~/
 ```
 
 Siguiente: [inicialización del clúster de etcd](07-bootstrapping-etcd.md)

@@ -8,70 +8,77 @@ En este laboratorio crearás una ruta para cada nodo de trabajo que asocie el ra
 
 ## La tabla de enrutamiento
 
-En esta sección recopilarás la información necesaria para crear rutas en la red VPC `kubernetes-the-hard-way`.
+En esta sección recopilarás la información necesaria para crear rutas en la red VPC `kubernetes-al-pelo`.
 
 Muestra la dirección IP interna y el rango CIDR de pods de cada instancia de trabajo:
 
 ```bash
-{
   SERVER_IP=$(grep master machines.txt | cut -d " " -f 1)
   NODE_0_IP=$(grep worker-0 machines.txt | cut -d " " -f 1)
   NODE_0_SUBNET=$(grep worker-0 machines.txt | cut -d " " -f 4)
   NODE_1_IP=$(grep worker-1 machines.txt | cut -d " " -f 1)
   NODE_1_SUBNET=$(grep worker-1 machines.txt | cut -d " " -f 4)
-}
 ```
 
 ```bash
-ssh root@master <<EOF
-  ip route add ${NODE_0_SUBNET} via ${NODE_0_IP}
-  ip route add ${NODE_1_SUBNET} via ${NODE_1_IP}
+ssh vagrant@master <<EOF
+sudo ip route add ${NODE_0_SUBNET} via ${NODE_0_IP}
+sudo ip route add ${NODE_1_SUBNET} via ${NODE_1_IP}
 EOF
 ```
 
 ```bash
-ssh root@worker-0 <<EOF
-  ip route add ${NODE_1_SUBNET} via ${NODE_1_IP}
+ssh vagrant@worker-0 <<EOF
+sudo ip route add ${NODE_1_SUBNET} via ${NODE_1_IP}
 EOF
 ```
 
 ```bash
-ssh root@worker-1 <<EOF
-  ip route add ${NODE_0_SUBNET} via ${NODE_0_IP}
+ssh vagrant@worker-1 <<EOF
+sudo ip route add ${NODE_0_SUBNET} via ${NODE_0_IP}
 EOF
 ```
 
 ## Verificación
 
 ```bash
-ssh root@master ip route
+ssh vagrant@master ip route
 ```
 
 ```text
-default via XXX.XXX.XXX.XXX dev ens160 
-10.200.0.0/24 via XXX.XXX.XXX.XXX dev ens160 
-10.200.1.0/24 via XXX.XXX.XXX.XXX dev ens160 
-XXX.XXX.XXX.0/24 dev ens160 proto kernel scope link src XXX.XXX.XXX.XXX 
+default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15 metric 100 
+10.0.2.2 dev enp0s3 proto dhcp scope link src 10.0.2.15 metric 100 
+10.0.2.3 dev enp0s3 proto dhcp scope link src 10.0.2.15 metric 100 
+10.200.0.0/24 via 192.168.56.12 dev enp0s8 
+10.200.1.0/24 via 192.168.56.13 dev enp0s8 
+192.168.56.0/24 dev enp0s8 proto kernel scope link src 192.168.56.11 
 ```
 
 ```bash
-ssh root@worker-0 ip route
+ssh vagrant@worker-0 ip route
 ```
 
 ```text
-default via XXX.XXX.XXX.XXX dev ens160 
-10.200.1.0/24 via XXX.XXX.XXX.XXX dev ens160 
-XXX.XXX.XXX.0/24 dev ens160 proto kernel scope link src XXX.XXX.XXX.XXX 
+default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15 metric 100 
+10.0.2.2 dev enp0s3 proto dhcp scope link src 10.0.2.15 metric 100 
+10.0.2.3 dev enp0s3 proto dhcp scope link src 10.0.2.15 metric 100 
+10.200.1.0/24 via 192.168.56.13 dev enp0s8 
+192.168.56.0/24 dev enp0s8 proto kernel scope link src 192.168.56.12  
 ```
 
 ```bash
-ssh root@worker-1 ip route
+ssh vagrant@worker-1 ip route
 ```
 
 ```text
-default via XXX.XXX.XXX.XXX dev ens160 
-10.200.0.0/24 via XXX.XXX.XXX.XXX dev ens160 
-XXX.XXX.XXX.0/24 dev ens160 proto kernel scope link src XXX.XXX.XXX.XXX 
+default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15 metric 100 
+10.0.2.2 dev enp0s3 proto dhcp scope link src 10.0.2.15 metric 100 
+10.0.2.3 dev enp0s3 proto dhcp scope link src 10.0.2.15 metric 100 
+10.200.0.0/24 via 192.168.56.12 dev enp0s8 
+192.168.56.0/24 dev enp0s8 proto kernel scope link src 192.168.56.13
 ```
 
 

@@ -18,36 +18,38 @@ curl --cacert ca.crt \
 ```text
 {
   "major": "1",
-  "minor": "32",
-  "gitVersion": "v1.32.3",
-  "gitCommit": "32cc146f75aad04beaaa245a7157eb35063a9f99",
+  "minor": "36",
+  "emulationMajor": "1",
+  "emulationMinor": "36",
+  "minCompatibilityMajor": "1",
+  "minCompatibilityMinor": "35",
+  "gitVersion": "v1.36.3",
+  "gitCommit": "0f29094e5b73085e3802ecc1298ecae13866bfe6",
   "gitTreeState": "clean",
-  "buildDate": "2025-03-11T19:52:21Z",
-  "goVersion": "go1.23.6",
+  "buildDate": "2026-07-22T18:07:39Z",
+  "goVersion": "go1.26.5",
   "compiler": "gc",
-  "platform": "linux/arm64"
+  "platform": "linux/amd64"
 }
 ```
 
 Genera un archivo kubeconfig adecuado para autenticarse como el usuario `admin`:
 
 ```bash
-{
-  kubectl config set-cluster kubernetes-the-hard-way \
+  kubectl config set-cluster kubernetes-al-pelo \
     --certificate-authority=ca.crt \
     --embed-certs=true \
-    --master=https://master.kubernetes.local:6443
+    --server=https://master.kubernetes.local:6443
 
   kubectl config set-credentials admin \
     --client-certificate=admin.crt \
     --client-key=admin.key
 
-  kubectl config set-context kubernetes-the-hard-way \
-    --cluster=kubernetes-the-hard-way \
+  kubectl config set-context kubernetes-al-pelo \
+    --cluster=kubernetes-al-pelo \
     --user=admin
 
-  kubectl config use-context kubernetes-the-hard-way
-}
+  kubectl config use-context kubernetes-al-pelo
 ```
 El comando anterior debería crear un archivo kubeconfig en la ubicación predeterminada `~/.kube/config`, utilizada por la herramienta de línea de comandos `kubectl`. Esto también significa que puedes ejecutar el comando `kubectl` sin especificar una configuración.
 
@@ -61,9 +63,9 @@ kubectl version
 ```
 
 ```text
-Client Version: v1.32.3
-Kustomize Version: v5.5.0
-Server Version: v1.32.3
+Client Version: v1.36.3
+Kustomize Version: v5.8.1
+Server Version: v1.36.3
 ```
 
 Lista los nodos del clúster remoto de Kubernetes:
@@ -74,8 +76,9 @@ kubectl get nodes
 
 ```
 NAME     STATUS   ROLES    AGE    VERSION
-worker-0   Ready    <none>   10m   v1.32.3
-worker-1   Ready    <none>   10m   v1.32.3
+worker-0   Ready    <none>   5m54s   v1.36.3
+worker-1   Ready    <none>   3m47s   v1.36.3
+
 ```
 
 Siguiente: [aprovisionamiento de rutas de red de pods](11-pod-network-routes.md)

@@ -26,8 +26,7 @@ sudo apt -y install wget curl vim openssl git
 Ahora descarga una copia de este tutorial adaptado. Clona el repositorio git con el comando `git`:
 
 ```bash
-git clone --depth 1 \
-  https://github.com/tuxmontero/kubernetes-al-pelo.git
+git clone https://github.com/tuxmontero/kubernetes-al-pelo.git
 ```
 
 Cambia al directorio `kubernetes-al-pelo`:
