@@ -19,13 +19,11 @@ Toda autoridad certificadora comienza con una clave privada y un certificado ra�
 Genera el certificado y la clave privada de la CA:
 
 ```bash
-{
   openssl genrsa -out ca.key 4096
   openssl req -x509 -new -sha512 -noenc \
     -key ca.key -days 3653 \
     -config ca.conf \
     -out ca.crt
-}
 ```
 
 Resultado:
@@ -81,15 +79,15 @@ Copia los certificados y las claves privadas correspondientes a las máquinas `w
 
 ```bash
 for host in worker-0 worker-1; do
-  ssh root@${host} mkdir /var/lib/kubelet/
+  ssh vagrant@${host} mkdir /var/lib/kubelet/
 
-  scp ca.crt root@${host}:/var/lib/kubelet/
+  scp ca.crt vagrant@${host}:/var/lib/kubelet/
 
   scp ${host}.crt \
-    root@${host}:/var/lib/kubelet/kubelet.crt
+    vagrant@${host}:/var/lib/kubelet/kubelet.crt
 
   scp ${host}.key \
-    root@${host}:/var/lib/kubelet/kubelet.key
+    vagrant@${host}:/var/lib/kubelet/kubelet.key
 done
 ```
 
@@ -100,7 +98,7 @@ scp \
   ca.key ca.crt \
   kube-apiserver.key kube-apiserver.crt \
   service-accounts.key service-accounts.crt \
-  root@master:~/
+  vagrant@master:~/
 ```
 
 > Los certificados de cliente de `kube-proxy`, `kube-controller-manager`, `kube-scheduler` y `kubelet` se utilizarán para generar archivos de configuración de autenticación de clientes en el siguiente laboratorio.

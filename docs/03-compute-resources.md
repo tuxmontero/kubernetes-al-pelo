@@ -12,80 +12,89 @@ IPV4_ADDRESS FQDN HOSTNAME POD_SUBNET
 
 Cada columna corresponde a la dirección IP de una máquina (`IPV4_ADDRESS`), el nombre de dominio completo (`FQDN`), el nombre de host (`HOSTNAME`) y la subred IP (`POD_SUBNET`). Kubernetes asigna una dirección IP a cada `pod`, y `POD_SUBNET` representa el rango único de direcciones IP asignado a cada máquina del clúster para ese propósito.
 
-Este es un ejemplo de una base de datos de máquinas similar a la utilizada para crear este tutorial. Observa que las direcciones IP están ocultas. Tus máquinas pueden recibir cualquier dirección IP, siempre que cada máquina sea accesible desde las demás y desde el `jumpbox`.
+Crea el archivo `machines.txt` en el directorio de trabajo del `jumpbox` (`/home/vagrant/kubernetes-al-pelo`) con las direcciones IP privadas definidas en el `Vagrantfile`. El `jumpbox` no se incluye porque no forma parte del clúster de Kubernetes.
+
+```bash
+cat > machines.txt <<'EOF'
+192.168.56.11 master.kubernetes.local master
+192.168.56.12 worker-0.kubernetes.local worker-0 10.200.0.0/24
+192.168.56.13 worker-1.kubernetes.local worker-1 10.200.1.0/24
+EOF
+```
+
+Revisa el archivo:
 
 ```bash
 cat machines.txt
 ```
 
 ```text
-XXX.XXX.XXX.XXX master.kubernetes.local master
-XXX.XXX.XXX.XXX worker-0.kubernetes.local worker-0 10.200.0.0/24
-XXX.XXX.XXX.XXX worker-1.kubernetes.local worker-1 10.200.1.0/24
+192.168.56.11 master.kubernetes.local master
+192.168.56.12 worker-0.kubernetes.local worker-0 10.200.0.0/24
+192.168.56.13 worker-1.kubernetes.local worker-1 10.200.1.0/24
 ```
 
-Ahora es tu turno de crear un archivo `machines.txt` con los datos de las tres máquinas que utilizarás para crear tu clúster de Kubernetes. Usa como referencia la base de datos de ejemplo anterior y agrega los datos de tus máquinas.
+Luego enviamos esto a /etc/hosts
+
+```bash
+cat machines.txt >> /etc/hosts
+```
+
+```bash
+cat /etc/hosts
+....
+...
+..
+.
+192.168.56.11 master.kubernetes.local master
+192.168.56.12 worker-0.kubernetes.local worker-0 10.200.0.0/24
+192.168.56.13 worker-1.kubernetes.local worker-1 10.200.1.0/24
+
+```
 
 ## Configurar el acceso SSH
 
-SSH se utilizará para configurar las máquinas del clúster. Verifica que tengas acceso SSH como `root` a cada máquina listada en la base de datos. Puede que necesites habilitar el acceso SSH de `root` en cada nodo actualizando el archivo `sshd_config` y reiniciando el servidor SSH.
+Durante el resto del laboratorio, el jumpbox funcionará como estación de administración del clúster. Desde esta máquina se copiarán archivos, se instalarán componentes y se ejecutarán comandos de configuración en `master`, `worker-0` y `worker-1`.
 
-### Habilitar el acceso SSH de root
+Por este motivo, es necesario que el usuario vagrant del `jumpbox` pueda conectarse mediante SSH a cada una de las máquinas del clúster sin tener que introducir una contraseña manualmente.
 
-Si el acceso SSH como `root` ya está habilitado en todas tus máquinas, puedes omitir esta sección.
-
-De forma predeterminada, una instalación nueva de `debian` deshabilita el acceso SSH para el usuario `root`. Esto se hace por motivos de seguridad, ya que el usuario `root` tiene control administrativo total sobre los sistemas tipo Unix. Si se utiliza una contraseña débil en una máquina conectada a Internet, solo es cuestión de tiempo antes de que la máquina pase a manos de otra persona. Como se mencionó anteriormente, habilitaremos el acceso de `root` mediante SSH para simplificar los pasos de este tutorial. La seguridad implica tomar decisiones, y en este caso priorizamos la conveniencia. Inicia sesión en cada máquina mediante SSH con tu cuenta de usuario y luego cambia al usuario `root` con el comando `su`:
-
-```bash
-su - root
-```
-
-Edita el archivo de configuración del demonio SSH `/etc/ssh/sshd_config` y establece la opción `PermitRootLogin` en `yes`:
-
-```bash
-sed -i \
-  's/^#*PermitRootLogin.*/PermitRootLogin yes/' \
-  /etc/ssh/sshd_config
-```
-
-Reinicia el servidor SSH `sshd` para aplicar el archivo de configuración actualizado:
-
-```bash
-systemctl restart sshd
-```
+Todas las máquinas creadas por Vagrant utilizan el usuario vagrant. Este usuario también dispone de acceso a sudo, por lo que no es necesario habilitar conexiones SSH directas como root.
 
 ### Generar y distribuir claves SSH
 
 En esta sección generarás y distribuirás un par de claves SSH a las máquinas `master`, `worker-0` y `worker-1`. Estas claves se utilizarán para ejecutar comandos en dichas máquinas durante el tutorial. Ejecuta los siguientes comandos desde la máquina `jumpbox`.
 
-Genera una nueva clave SSH:
+Genera una clave SSH ed25519 sin interacción en `jumpbox`:
 
 ```bash
-ssh-keygen
+ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519
 ```
 
 ```text
-Generating public/private rsa key pair.
-Enter file in which to save the key (/root/.ssh/id_rsa):
-Enter passphrase (empty for no passphrase):
-Enter same passphrase again:
-Your identification has been saved in /root/.ssh/id_rsa
-Your public key has been saved in /root/.ssh/id_rsa.pub
+Generating public/private ed25519 key pair.
+Your identification has been saved in /home/vagrant/.ssh/id_ed25519
+Your public key has been saved in /home/vagrant/.ssh/id_ed25519.pub
 ```
 
-Copia la clave pública SSH a cada máquina:
+Las boxes de Vagrant no aceptan contraseña ni la clave nueva del `jumpbox`. Copia la clave pública al directorio sincronizado `/vagrant`, que es el mismo repositorio en el equipo anfitrión:
+
+```bash
+cp ~/.ssh/id_ed25519.pub /vagrant/jumpbox.pub
+```
+
+Desde el equipo anfitrión (laptop o PC), no desde el `jumpbox`, inyecta esa clave en `master`, `worker-0` y `worker-1` usando `vagrant ssh`, que ya tiene acceso:
+
+```bash
+for host in master worker-0 worker-1; do
+  vagrant ssh "$host" -c "cat /vagrant/jumpbox.pub >> ~/.ssh/authorized_keys"
+done
+```
+
+Vuelve al `jumpbox` y verifica que el acceso SSH como `vagrant` funcione:
 
 ```bash
 while read IP FQDN HOST SUBNET; do
-  ssh-copy-id root@${IP}
-done < machines.txt
-```
-
-Una vez agregada cada clave, verifica que el acceso mediante clave pública SSH funcione:
-
-```bash
-while read IP FQDN HOST SUBNET; do
-  ssh -n root@${IP} hostname
+  ssh -n -o StrictHostKeyChecking=accept-new vagrant@${IP} hostname
 done < machines.txt
 ```
 
@@ -105,118 +114,25 @@ Establece el nombre de host en cada máquina listada en el archivo `machines.txt
 
 ```bash
 while read IP FQDN HOST SUBNET; do
-    CMD="sed -i 's/^127.0.1.1.*/127.0.1.1\t${FQDN} ${HOST}/' /etc/hosts"
-    ssh -n root@${IP} "$CMD"
-    ssh -n root@${IP} hostnamectl set-hostname ${HOST}
-    ssh -n root@${IP} systemctl restart systemd-hostnamed
-done < machines.txt
+    CMD="sudo sed -i 's/^127.0.1.1.*/127.0.1.1\t${FQDN} ${HOST}/' /etc/hosts"
+    ssh -n vagrant@${IP} "$CMD"
+    ssh -n vagrant@${IP} sudo hostnamectl set-hostname ${HOST}
+    ssh -n vagrant@${IP} sudo systemctl restart systemd-hostnamed
+done < /vagrant/machines.txt
 ```
 
 Verifica que el nombre de host esté configurado en cada máquina:
 
 ```bash
 while read IP FQDN HOST SUBNET; do
-  ssh -n root@${IP} hostname --fqdn
-done < machines.txt
+  ssh -n vagrant@${IP} hostname --fqdn
+done < /vagrant/machines.txt
 ```
 
 ```text
 master.kubernetes.local
 worker-0.kubernetes.local
 worker-1.kubernetes.local
-```
-
-## Tabla de resolución de hosts
-
-En esta sección generarás un archivo `hosts` que se agregará al archivo `/etc/hosts` del `jumpbox` y a los archivos `/etc/hosts` de los tres miembros del clúster utilizados en este tutorial. Esto permitirá acceder a cada máquina mediante nombres de host como `master`, `worker-0` o `worker-1`.
-
-Crea un archivo `hosts` nuevo y agrega un encabezado para identificar las máquinas que se añadirán:
-
-```bash
-echo "" > hosts
-echo "# Kubernetes The Hard Way" >> hosts
-```
-
-Genera una entrada de host para cada máquina del archivo `machines.txt` y agrégala al archivo `hosts`:
-
-```bash
-while read IP FQDN HOST SUBNET; do
-    ENTRY="${IP} ${FQDN} ${HOST}"
-    echo $ENTRY >> hosts
-done < machines.txt
-```
-
-Revisa las entradas de host del archivo `hosts`:
-
-```bash
-cat hosts
-```
-
-```text
-
-# Kubernetes The Hard Way
-XXX.XXX.XXX.XXX master.kubernetes.local master
-XXX.XXX.XXX.XXX worker-0.kubernetes.local worker-0
-XXX.XXX.XXX.XXX worker-1.kubernetes.local worker-1
-```
-
-## Agregar entradas a `/etc/hosts` en una máquina local
-
-En esta sección agregarás las entradas DNS del archivo `hosts` al archivo `/etc/hosts` local de tu máquina `jumpbox`.
-
-Agrega las entradas DNS de `hosts` a `/etc/hosts`:
-
-```bash
-cat hosts >> /etc/hosts
-```
-
-Verifica que el archivo `/etc/hosts` se haya actualizado:
-
-```bash
-cat /etc/hosts
-```
-
-```text
-127.0.0.1       localhost
-127.0.1.1       jumpbox
-
-# The following lines are desirable for IPv6 capable hosts
-::1     localhost ip6-localhost ip6-loopback
-ff02::1 ip6-allnodes
-ff02::2 ip6-allrouters
-
-# Kubernetes The Hard Way
-XXX.XXX.XXX.XXX master.kubernetes.local master
-XXX.XXX.XXX.XXX worker-0.kubernetes.local worker-0
-XXX.XXX.XXX.XXX worker-1.kubernetes.local worker-1
-```
-
-En este punto deberías poder conectarte mediante SSH a cada máquina listada en el archivo `machines.txt` usando un nombre de host.
-
-```bash
-for host in master worker-0 worker-1
-   do ssh root@${host} hostname
-done
-```
-
-```text
-master
-worker-0
-worker-1
-```
-
-## Agregar entradas a `/etc/hosts` en las máquinas remotas
-
-En esta sección agregarás las entradas de host de `hosts` a `/etc/hosts` en cada máquina listada en el archivo de texto `machines.txt`.
-
-Copia el archivo `hosts` a cada máquina y agrega su contenido a `/etc/hosts`:
-
-```bash
-while read IP FQDN HOST SUBNET; do
-  scp hosts root@${HOST}:~/
-  ssh -n \
-    root@${HOST} "cat hosts >> /etc/hosts"
-done < machines.txt
 ```
 
 En este punto, puedes utilizar nombres de host al conectarte a las máquinas desde el `jumpbox` o desde cualquiera de las tres máquinas del clúster de Kubernetes. En lugar de direcciones IP, ahora puedes conectarte usando nombres de host como `master`, `worker-0` o `worker-1`.

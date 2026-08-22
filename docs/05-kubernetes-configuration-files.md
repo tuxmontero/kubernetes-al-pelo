@@ -16,7 +16,7 @@ Genera un archivo kubeconfig para los nodos de trabajo `worker-0` y `worker-1`:
 
 ```bash
 for host in worker-0 worker-1; do
-  kubectl config set-cluster kubernetes-the-hard-way \
+  kubectl config set-cluster kubernetes-al-pelo \
     --certificate-authority=ca.crt \
     --embed-certs=true \
     --master=https://master.kubernetes.local:6443 \
@@ -29,7 +29,7 @@ for host in worker-0 worker-1; do
     --kubeconfig=${host}.kubeconfig
 
   kubectl config set-context default \
-    --cluster=kubernetes-the-hard-way \
+    --cluster=kkubernetes-al-pelo \
     --user=system:node:${host} \
     --kubeconfig=${host}.kubeconfig
 
@@ -50,8 +50,7 @@ worker-1.kubeconfig
 Genera un archivo kubeconfig para el servicio `kube-proxy`:
 
 ```bash
-{
-  kubectl config set-cluster kubernetes-the-hard-way \
+  kubectl config set-cluster kubernetes-al-pelo \
     --certificate-authority=ca.crt \
     --embed-certs=true \
     --master=https://master.kubernetes.local:6443 \
@@ -64,13 +63,12 @@ Genera un archivo kubeconfig para el servicio `kube-proxy`:
     --kubeconfig=kube-proxy.kubeconfig
 
   kubectl config set-context default \
-    --cluster=kubernetes-the-hard-way \
+    --cluster=kubernetes-al-pelo \
     --user=system:kube-proxy \
     --kubeconfig=kube-proxy.kubeconfig
 
   kubectl config use-context default \
     --kubeconfig=kube-proxy.kubeconfig
-}
 ```
 
 Resultado:
@@ -84,8 +82,7 @@ kube-proxy.kubeconfig
 Genera un archivo kubeconfig para el servicio `kube-controller-manager`:
 
 ```bash
-{
-  kubectl config set-cluster kubernetes-the-hard-way \
+  kubectl config set-cluster kubernetes-al-pelo \
     --certificate-authority=ca.crt \
     --embed-certs=true \
     --master=https://master.kubernetes.local:6443 \
@@ -98,13 +95,12 @@ Genera un archivo kubeconfig para el servicio `kube-controller-manager`:
     --kubeconfig=kube-controller-manager.kubeconfig
 
   kubectl config set-context default \
-    --cluster=kubernetes-the-hard-way \
+    --cluster=kubernetes-al-pelo \
     --user=system:kube-controller-manager \
     --kubeconfig=kube-controller-manager.kubeconfig
 
   kubectl config use-context default \
     --kubeconfig=kube-controller-manager.kubeconfig
-}
 ```
 
 Resultado:
@@ -119,8 +115,7 @@ kube-controller-manager.kubeconfig
 Genera un archivo kubeconfig para el servicio `kube-scheduler`:
 
 ```bash
-{
-  kubectl config set-cluster kubernetes-the-hard-way \
+  kubectl config set-cluster kubernetes-al-pelo \
     --certificate-authority=ca.crt \
     --embed-certs=true \
     --master=https://master.kubernetes.local:6443 \
@@ -133,13 +128,12 @@ Genera un archivo kubeconfig para el servicio `kube-scheduler`:
     --kubeconfig=kube-scheduler.kubeconfig
 
   kubectl config set-context default \
-    --cluster=kubernetes-the-hard-way \
+    --cluster=kubernetes-al-pelo \
     --user=system:kube-scheduler \
     --kubeconfig=kube-scheduler.kubeconfig
 
   kubectl config use-context default \
     --kubeconfig=kube-scheduler.kubeconfig
-}
 ```
 
 Resultado:
@@ -153,8 +147,7 @@ kube-scheduler.kubeconfig
 Genera un archivo kubeconfig para el usuario `admin`:
 
 ```bash
-{
-  kubectl config set-cluster kubernetes-the-hard-way \
+  kubectl config set-cluster kubernetes-al-pelo \
     --certificate-authority=ca.crt \
     --embed-certs=true \
     --master=https://127.0.0.1:6443 \
@@ -167,13 +160,12 @@ Genera un archivo kubeconfig para el usuario `admin`:
     --kubeconfig=admin.kubeconfig
 
   kubectl config set-context default \
-    --cluster=kubernetes-the-hard-way \
+    --cluster=kubernetes-al-pelo \
     --user=admin \
     --kubeconfig=admin.kubeconfig
 
   kubectl config use-context default \
     --kubeconfig=admin.kubeconfig
-}
 ```
 
 Resultado:
@@ -188,13 +180,13 @@ Copia los archivos kubeconfig de `kubelet` y `kube-proxy` a las máquinas `worke
 
 ```bash
 for host in worker-0 worker-1; do
-  ssh root@${host} "mkdir -p /var/lib/{kube-proxy,kubelet}"
+  ssh vagrant@${host} "mkdir -p /var/lib/{kube-proxy,kubelet}"
 
   scp kube-proxy.kubeconfig \
-    root@${host}:/var/lib/kube-proxy/kubeconfig \
+    vagrant@${host}:/var/lib/kube-proxy/kubeconfig \
 
   scp ${host}.kubeconfig \
-    root@${host}:/var/lib/kubelet/kubeconfig
+    vagrant@${host}:/var/lib/kubelet/kubeconfig
 done
 ```
 
@@ -204,7 +196,7 @@ Copia los archivos kubeconfig de `kube-controller-manager` y `kube-scheduler` a 
 scp admin.kubeconfig \
   kube-controller-manager.kubeconfig \
   kube-scheduler.kubeconfig \
-  root@master:~/
+  vagrant@master:~/
 ```
 
 Siguiente: [generación de la configuración y clave de cifrado de datos](06-data-encryption-keys.md)
